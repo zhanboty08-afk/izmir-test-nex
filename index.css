@@ -1,0 +1,1032 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+/* =========================================================================
+   Base — Mobile-Native Platform Layer
+   ========================================================================= */
+@layer base {
+  html {
+    background-color: var(--theme-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-x: none;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--theme-void);
+    font-size: 15px;
+    line-height: 1.48;
+    letter-spacing: -0.008em;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-active-bg);
+    color: var(--color-active-ink);
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  label {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  [role="menuitemradio"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* =========================================================================
+   Utilities — Контейнер и тактильность (Composite-friendly)
+   ========================================================================= */
+@layer utilities {
+  .container-app {
+    width: 100%;
+    max-width: calc(var(--container-max) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .press {
+    transition:
+      transform var(--dur-press) var(--ease-out-strong),
+      background-color 180ms var(--ease-apple),
+      border-color 180ms var(--ease-apple),
+      box-shadow 180ms var(--ease-apple),
+      color 160ms ease,
+      opacity 160ms ease;
+  }
+  .press:active {
+    transform: scale(var(--pressed-scale));
+  }
+
+  .press-row {
+    transition: transform 110ms var(--ease-out-strong);
+  }
+  .press-row:active {
+    transform: scale(0.985);
+  }
+
+  /* Расширение области нажатия использует ::after, чтобы не конфликтовать с ::before-бликом стекла */
+  .hit-area:not(.absolute):not(.fixed) {
+    position: relative;
+  }
+  .hit-area::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .dropdown-item-highlight[data-highlighted] {
+    background-color: var(--highlight-row);
+  }
+}
+
+/* =========================================================================
+   Components — Apple Liquid Glass поверхности, Док iOS 26, Строки блюд, Шторки
+   ========================================================================= */
+@layer components {
+  /* -----------------------------------------------------------------------
+     Tier 1: Specular Liquid Glass (быстрый 120fps для пилюль, цен, карточек)
+     ----------------------------------------------------------------------- */
+  .liquid-glass {
+    background-color: var(--glass-bg);
+    background-image: var(--glass-grad);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    transition:
+      background-color 180ms var(--ease-apple),
+      border-color 180ms var(--ease-apple),
+      box-shadow 180ms var(--ease-apple),
+      color 160ms ease;
+  }
+  .liquid-glass:not(.fixed):not(.absolute):not(.sticky) {
+    position: relative;
+  }
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.9;
+    transition: opacity 180ms ease;
+  }
+
+  /* -----------------------------------------------------------------------
+     Tier 2: Floating Optical Liquid Glass (живое преломление + blur + saturate)
+     Для плавающих контролов TopBar, кнопки Наверх, Орба поиска и Тостов
+     ----------------------------------------------------------------------- */
+  .apple-glass-floating {
+    background-color: var(--float-glass-bg);
+    background-image: var(--float-glass-grad);
+    -webkit-backdrop-filter: var(--float-glass-backdrop);
+    backdrop-filter: var(--float-glass-backdrop);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--float-glass-shadow);
+    transition:
+      background-color 180ms var(--ease-apple),
+      border-color 180ms var(--ease-apple),
+      box-shadow 180ms var(--ease-apple),
+      color 160ms ease;
+  }
+  .apple-glass-floating:not(.fixed):not(.absolute):not(.sticky) {
+    position: relative;
+  }
+  .apple-glass-floating::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim-strong);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Плавающая кнопка-линза поверх фотографий блюд (как в iOS 26 Photos / App Store) */
+  .apple-glass-photo-btn {
+    background-color: rgb(18 18 22 / 0.46);
+    background-image: linear-gradient(
+      160deg,
+      rgb(255 255 255 / 0.28) 0%,
+      rgb(255 255 255 / 0.06) 48%,
+      rgb(255 255 255 / 0.14) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+    border: 1px solid rgb(255 255 255 / 0.24);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.45),
+      inset 0 -1px 1px rgb(0 0 0 / 0.35),
+      0 8px 22px -4px rgb(0 0 0 / 0.52);
+    transition:
+      background-color 180ms var(--ease-apple),
+      border-color 180ms var(--ease-apple),
+      transform var(--dur-press) var(--ease-out-strong);
+  }
+  .apple-glass-photo-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.72) 0%,
+      rgb(255 255 255 / 0.16) 34%,
+      rgb(255 255 255 / 0.06) 60%,
+      rgb(255 255 255 / 0.4) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Плавающая акцентная капсула Блокнота гостя и Тостов — кристальное стекло */
+  .apple-glass-notepad {
+    background-color: var(--notepad-glass-bg);
+    background-image: var(--notepad-glass-grad);
+    -webkit-backdrop-filter: blur(28px) saturate(220%) brightness(1.05);
+    backdrop-filter: blur(28px) saturate(220%) brightness(1.05);
+    color: var(--notepad-glass-ink);
+    box-shadow: var(--notepad-glass-shadow);
+    transition:
+      box-shadow 180ms var(--ease-apple),
+      transform var(--dur-press) var(--ease-out-strong);
+  }
+  .apple-glass-notepad:not(.fixed):not(.absolute):not(.sticky) {
+    position: relative;
+  }
+  .apple-glass-notepad::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--notepad-glass-rim);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Светящаяся активная линза (скользящая пилюля активной категории / степпера) */
+  .apple-glass-active-pill {
+    background-color: var(--color-active-bg);
+    background-image: var(--active-lens-grad);
+    color: var(--color-active-ink);
+    box-shadow: var(--active-lens-shadow);
+  }
+
+  /* Выпуклая стеклянная сфера эмблемы бренда */
+  .apple-glass-emblem {
+    position: relative;
+    background-color: var(--float-glass-bg);
+    background-image:
+      radial-gradient(
+        100% 70% at 30% 14%,
+        rgb(255 255 255 / 0.28) 0%,
+        transparent 62%
+      ),
+      var(--glass-grad);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    backdrop-filter: blur(20px) saturate(185%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1.5px 1px rgb(255 255 255 / 0.34),
+      inset 0 -2px 4px rgb(0 0 0 / 0.24),
+      0 10px 26px -8px rgb(0 0 0 / 0.52);
+    transition:
+      background-color 180ms var(--ease-apple),
+      box-shadow 180ms var(--ease-apple),
+      transform var(--dur-press) var(--ease-out-strong);
+  }
+  html[data-theme="light"] .apple-glass-emblem {
+    background-image:
+      radial-gradient(
+        100% 70% at 30% 14%,
+        rgb(255 255 255 / 1) 0%,
+        rgb(255 255 255 / 0.3) 65%
+      ),
+      var(--glass-grad);
+    box-shadow:
+      inset 0 1.5px 1px #ffffff,
+      inset 0 -2px 4px rgb(0 0 0 / 0.05),
+      0 10px 24px -8px rgb(0 0 0 / 0.14);
+  }
+  .apple-glass-emblem::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim-strong);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* -----------------------------------------------------------------------
+     Tier 3: Поповеры (Dropdown) и Модальные шторки (Frosted Apple Glass)
+     ----------------------------------------------------------------------- */
+  .apple-glass-popover {
+    background-color: var(--popover-bg);
+    background-image: var(--popover-grad);
+    -webkit-backdrop-filter: var(--popover-backdrop);
+    backdrop-filter: var(--popover-backdrop);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--popover-shadow);
+  }
+  .apple-glass-popover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim-strong);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .liquid-sheet {
+    background-color: var(--sheet-bg);
+    background-image: var(--sheet-grad);
+    -webkit-backdrop-filter: var(--sheet-backdrop);
+    backdrop-filter: var(--sheet-backdrop);
+    border: 1px solid var(--sheet-border);
+    box-shadow: var(--sheet-shadow);
+    contain: layout paint;
+  }
+  .liquid-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim-strong);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* Внутри модальной шторки убираем вложенный blur ради 120fps, оставляя сатиновый блик */
+  .liquid-sheet .liquid-glass {
+    background-color: var(--sheet-card-bg);
+    background-image: var(--glass-grad);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 2px 8px -4px rgb(0 0 0 / 0.25);
+  }
+  html[data-theme="light"] .liquid-sheet .liquid-glass {
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 2px 8px -3px rgb(0 0 0 / 0.06);
+  }
+
+  .app-canvas {
+    min-height: 100svh;
+    background-color: var(--theme-canvas);
+    background-image:
+      radial-gradient(64% 260px at 18% 0%, var(--theme-canvas-bloom) 0%, transparent 72%),
+      radial-gradient(58% 240px at 84% 2%, var(--theme-canvas-bloom-side) 0%, transparent 70%),
+      radial-gradient(120% 420px at 50% 0%, var(--theme-canvas-top) 0%, var(--theme-canvas) 100%);
+    overflow-x: clip;
+    transition:
+      background-color 220ms ease,
+      color 200ms ease;
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 14px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--color-active-bg);
+    color: var(--color-active-ink);
+    font-size: 13px;
+    font-weight: 600;
+    transform: translateY(-160%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  /* ---------- Парящий Apple Liquid Glass Док категорий (120fps GPU cross-fade Фото 1 ↔ Фото 2) ---------- */
+  .apple-floating-nav-shell {
+    pointer-events: none;
+    transform: translateZ(0);
+  }
+
+  .apple-glass-dock {
+    pointer-events: auto;
+    position: relative;
+    border-radius: 26px;
+    isolation: isolate;
+    transform: translateZ(0);
+  }
+
+  /* Внешняя парящая стеклянная капсула (Фото 2): вверху opacity: 0, при скролле плавно opacity: 1 */
+  .apple-glass-dock__elevated {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--dock-glass-bg);
+    background-image: var(--float-glass-grad);
+    -webkit-backdrop-filter: var(--dock-glass-backdrop);
+    backdrop-filter: var(--dock-glass-backdrop);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--dock-glass-shadow);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateZ(0);
+    will-change: opacity;
+    transition: opacity 260ms var(--ease-apple);
+    z-index: 0;
+  }
+  .apple-glass-dock__elevated::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim-strong);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .apple-glass-dock[data-glass="true"] .apple-glass-dock__elevated {
+    opacity: 1;
+  }
+
+  /* Индивидуальная стеклянная оболочка каждой пилюли (Фото 1): при скролле плавно opacity: 0 */
+  .dock-pill-shell {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--glass-bg);
+    background-image: var(--glass-grad);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    pointer-events: none;
+    opacity: 1;
+    will-change: opacity;
+    transition:
+      opacity 240ms var(--ease-apple),
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+  .dock-pill-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .apple-glass-dock[data-glass="true"] .dock-pill-shell {
+    opacity: 0;
+  }
+
+  .dock-pill-idle {
+    background-color: transparent;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform var(--dur-press) var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .apple-glass-dock[data-glass="false"] .dock-pill-idle:hover .dock-pill-shell {
+      background-color: var(--glass-bg-hover);
+      background-image: var(--glass-grad-hover);
+      border-color: var(--glass-border-strong);
+    }
+    .apple-glass-dock[data-glass="true"] .dock-pill-idle:hover {
+      background-color: var(--highlight-row);
+    }
+  }
+
+  /* ---------- Классическая Sticky Glass Bar (для шапки админки) ---------- */
+  .sticky-glass-bar {
+    background-color: var(--sticky-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    backdrop-filter: blur(22px) saturate(185%);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .sticky-glass-bar[data-stuck="true"] {
+    background-color: var(--sticky-bg-stuck);
+    -webkit-backdrop-filter: blur(26px) saturate(200%);
+    backdrop-filter: blur(26px) saturate(200%);
+    border-bottom-color: var(--color-hairline);
+    box-shadow: var(--sticky-shadow-stuck);
+  }
+
+  .carousel-fade {
+    --fade-l: 16px;
+    --fade-r: 24px;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--fade-l),
+      #000 calc(100% - var(--fade-r)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--fade-l),
+      #000 calc(100% - var(--fade-r)),
+      transparent 100%
+    );
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 16px;
+  }
+  .carousel-fade[data-at-start="true"] {
+    --fade-l: 0px;
+  }
+  .carousel-fade[data-at-end="true"] {
+    --fade-r: 0px;
+  }
+  .carousel-fade[data-search-orb="true"] {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--fade-l),
+      #000 calc(100% - 58px),
+      transparent calc(100% - 42px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--fade-l),
+      #000 calc(100% - 58px),
+      transparent calc(100% - 42px),
+      transparent 100%
+    );
+  }
+
+  /* ---------- Безрамочные строки блюд (Apple HIG Content Layer) ---------- */
+  .menu-section {
+    scroll-margin-top: calc(var(--nav-h) + 12px);
+  }
+
+  .dish-row {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+    gap: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dish-row:focus-visible {
+    border-radius: 16px;
+    outline-offset: 6px;
+  }
+
+  .dish-row__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.28;
+    letter-spacing: -0.012em;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+
+  .dish-row__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    color: var(--color-muted);
+  }
+
+  .clamp-2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .dish-photo-zoom {
+    transition: transform 240ms var(--ease-apple);
+  }
+
+  /* На повторяющихся строках блюд убираем тяжёлую mask-композицию ради 120fps скролла */
+  .dish-row .liquid-glass::before {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dish-row:hover .dish-photo-zoom {
+      transform: scale(1.035);
+    }
+    .dish-row:hover .dish-price-pill {
+      background-color: var(--glass-bg-hover);
+      background-image: var(--glass-grad-hover);
+      border-color: var(--glass-border-strong);
+      box-shadow: var(--glass-shadow-hover);
+    }
+  }
+
+  /* ---------- Ламинированная стеклянная грань на фото блюд и разделов ---------- */
+  .photo-frame {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-plate);
+  }
+  .photo-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--photo-rim);
+    pointer-events: none;
+  }
+  .photo-frame-active {
+    box-shadow: var(--photo-active-ring);
+  }
+
+  .photo-reveal {
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .photo-reveal[data-loaded="true"] {
+    opacity: 1;
+  }
+
+  /* ---------- Поповеры, модалки и мобильная шторка (GPU transform + opacity) ---------- */
+  .dd-content {
+    position: relative;
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  }
+  .dd-content[data-state="open"] {
+    animation: pop-in 160ms var(--ease-apple) both;
+  }
+  .dd-content[data-state="closed"] {
+    animation: pop-out 110ms ease-out both;
+  }
+
+  .sheet-overlay {
+    will-change: opacity;
+  }
+  .sheet-overlay[data-state="open"] {
+    animation: fade-in 170ms var(--ease-out-strong) both;
+  }
+  .sheet-overlay[data-state="closed"] {
+    animation: fade-out 140ms ease-out both;
+  }
+
+  .sheet-dialog {
+    top: 50%;
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    will-change: transform, opacity;
+  }
+  .sheet-dialog[data-state="open"] {
+    animation: sheet-dialog-in 180ms var(--ease-apple) both;
+  }
+  .sheet-dialog[data-state="closed"] {
+    animation: sheet-dialog-out 130ms ease-out both;
+  }
+
+  .sheet-drawer {
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+  }
+  .sheet-drawer[data-state="open"] {
+    animation: sheet-drawer-in 210ms var(--ease-drawer) both;
+  }
+  .sheet-drawer[data-state="closed"] {
+    animation: sheet-drawer-out 155ms var(--ease-out-strong) both;
+  }
+
+  .sheet-grabber {
+    width: 38px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--grabber-color);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-glass-interactive:hover {
+    background-color: var(--glass-bg-hover);
+    background-image: var(--glass-grad-hover);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-hover);
+  }
+  .apple-glass-floating.liquid-glass-interactive:hover {
+    background-color: var(--float-glass-bg-hover);
+    border-color: var(--glass-border-strong);
+  }
+  .apple-glass-photo-btn:hover {
+    background-color: rgb(32 32 38 / 0.62);
+    border-color: rgb(255 255 255 / 0.38);
+  }
+  .liquid-sheet .liquid-glass-interactive:hover {
+    background-color: var(--sheet-card-hover);
+    border-color: var(--glass-border-strong);
+  }
+}
+
+/* =========================================================================
+   Keyframes (Composite-only: transform & opacity)
+   ========================================================================= */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: var(--sheet-overlay-alpha, 1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, -5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+@keyframes pop-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes sheet-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 10px), 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+}
+@keyframes sheet-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 6px), 0) scale(0.985);
+  }
+}
+@keyframes sheet-drawer-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes sheet-drawer-out {
+  from {
+    transform: translate3d(0, var(--sheet-drag-y, 0px), 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+/* =========================================================================
+   Accessibility (Apple HIG Reduce Motion & Reduce Transparency)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .press:active,
+  .press-row:active {
+    transform: none;
+  }
+  .photo-reveal {
+    transition: none;
+    opacity: 1;
+  }
+  .dish-row:hover .dish-photo-zoom {
+    transform: none;
+  }
+  .dd-content[data-state="open"],
+  .sheet-dialog[data-state="open"],
+  .sheet-drawer[data-state="open"] {
+    animation: fade-in 120ms ease both;
+  }
+  .dd-content[data-state="closed"],
+  .sheet-dialog[data-state="closed"],
+  .sheet-drawer[data-state="closed"] {
+    animation: fade-out 100ms ease both;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sticky-glass-bar,
+  .apple-glass-floating,
+  .apple-glass-dock__elevated,
+  .apple-glass-popover,
+  .apple-glass-notepad,
+  .liquid-sheet {
+    background-color: var(--theme-canvas-top);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .apple-glass-notepad {
+    background-color: var(--color-active-bg);
+    color: var(--color-active-ink);
+  }
+}
+
+
+/* =========================================================================
+   IZMIR Aurora Glass — responsive visual polish
+   ========================================================================= */
+.app-canvas {
+  background-image:
+    radial-gradient(42rem 32rem at -8% -4%, rgb(255 83 190 / 0.18), transparent 68%),
+    radial-gradient(38rem 30rem at 108% 12%, rgb(143 91 255 / 0.18), transparent 68%),
+    radial-gradient(70rem 36rem at 50% 0%, var(--theme-canvas-top), var(--theme-canvas) 74%);
+  position: relative;
+}
+.app-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image: radial-gradient(rgb(255 255 255 / .22) .65px, transparent .65px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 72%);
+}
+.app-canvas > * { position: relative; z-index: 1; }
+
+.liquid-glass,
+.apple-glass-floating,
+.apple-glass-active-pill,
+.apple-glass-notepad,
+.liquid-sheet {
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+}
+.liquid-glass { border-radius: inherit; }
+.press:hover { filter: brightness(1.06); }
+button:focus-visible, a:focus-visible { outline-color: #f58ad2; }
+
+.dish-row {
+  padding: 11px;
+  border: 1px solid var(--glass-border);
+  border-radius: 21px;
+  background: linear-gradient(135deg, var(--glass-bg), rgb(255 255 255 / .025));
+  box-shadow: 0 8px 24px -18px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .1);
+  transition: transform 180ms var(--ease-apple), border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.dish-row:active { transform: scale(.992); }
+@media (hover: hover) and (pointer: fine) {
+  .dish-row:hover {
+    border-color: var(--glass-border-strong);
+    background: linear-gradient(135deg, var(--glass-bg-hover), rgb(255 255 255 / .035));
+    box-shadow: 0 14px 32px -20px rgb(0 0 0 / .7), 0 0 24px -16px rgb(255 92 190 / .8);
+  }
+}
+.dish-row__title { font-weight: 650; letter-spacing: -.018em; }
+.dish-row__desc { line-height: 1.48; }
+.photo-frame { border-radius: 17px; }
+.dish-price-pill { border-color: rgb(255 170 225 / .22); }
+.apple-glass-notepad {
+  background-image: linear-gradient(110deg, #ff65b8, #9b6aff) !important;
+  color: white !important;
+}
+.apple-glass-notepad * { color: white; }
+.liquid-sheet { border-radius: 28px 28px 0 0; }
+.sheet-overlay { backdrop-filter: blur(7px); }
+[data-radix-popper-content-wrapper] { z-index: 90 !important; }
+
+.waiter-screen-shell {
+  background:
+    radial-gradient(36rem 30rem at 0% 0%, rgb(255 89 190 / .2), transparent 70%),
+    radial-gradient(36rem 30rem at 100% 20%, rgb(147 91 255 / .22), transparent 70%),
+    #160d22 !important;
+}
+.waiter-screen-shell > div:first-child { border-color: rgb(255 215 255 / .16) !important; }
+.waiter-screen-shell .waiter-item {
+  border-color: rgb(255 205 248 / .18) !important;
+  background: linear-gradient(135deg, rgb(255 255 255 / .12), rgb(255 255 255 / .045)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 10px 28px -18px #000 !important;
+  backdrop-filter: blur(18px);
+}
+.waiter-screen-shell .waiter-pill {
+  color: white !important;
+  background: linear-gradient(110deg, #ff65b8, #9b6aff) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-canvas::after {
+    content: "";
+    position: fixed;
+    width: 18rem;
+    height: 18rem;
+    top: 28%;
+    right: -12rem;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    background: rgb(175 93 255 / .12);
+    filter: blur(70px);
+    animation: aurora-drift 14s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-drift {
+    from { transform: translate3d(0, -12px, 0) scale(.9); }
+    to { transform: translate3d(-24px, 28px, 0) scale(1.12); }
+  }
+}
+@media (max-width: 420px) {
+  .dish-row { gap: 10px; padding: 9px; }
+  .dish-row .photo-frame { width: 102px; height: 102px; }
+  .dish-row > button[aria-haspopup="dialog"] { border-radius: 18px; }
+}
